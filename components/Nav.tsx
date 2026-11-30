@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { profile } from "@/lib/site";
 
+// absolute paths so the nav works from sub-pages (/about, /work/…) too
 const links = [
-  { href: "#about", label: "About" },
-  { href: "#work", label: "Work" },
-  { href: "#play", label: "Play" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#about", label: "About" },
+  { href: "/#work", label: "Work" },
+  { href: "/#play", label: "Play" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export default function Nav() {
@@ -19,20 +21,20 @@ export default function Nav() {
       style={{ top: "calc(12px + env(safe-area-inset-top, 0px))" }}
     >
       <nav className="flex items-center justify-between rounded-full border border-cream/15 bg-night/60 py-1.5 pl-5 pr-1.5 text-cream shadow-lg shadow-black/20 backdrop-blur-2xl">
-        <a href="#top" className="display text-xl tracking-wide">
+        <Link href="/" className="display text-xl tracking-wide">
           {profile.first}
           <span className="text-accent">.</span>
-        </a>
+        </Link>
 
         <div className="hidden items-center gap-1 sm:flex">
           {links.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               className="rounded-full px-4 py-2 text-sm text-cream/70 transition-colors hover:bg-cream/10 hover:text-cream"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
           <a
             href={profile.cv}
@@ -61,14 +63,14 @@ export default function Nav() {
       {open && (
         <div className="mt-2 flex flex-col gap-1 rounded-3xl border border-cream/15 bg-night/85 p-2 shadow-xl backdrop-blur-2xl sm:hidden">
           {links.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
               className="rounded-2xl px-4 py-3 text-sm font-medium text-cream transition-colors hover:bg-cream/10"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
           <a
             href={profile.cv}

@@ -1,81 +1,59 @@
-import { projects, socials } from "@/lib/site";
-import { Arrow } from "@/components/SocialIcon";
-
-const github = socials.find((s) => s.key === "github")!.href;
+import Link from "next/link";
+import { work } from "@/lib/site";
+import WorkCover from "@/components/WorkCover";
 
 export default function Work() {
   return (
-    <section id="work" aria-labelledby="work-h" className="light border-t border-[var(--line)] pb-[clamp(96px,12vw,170px)] pt-[clamp(80px,10vw,140px)]">
+    <section
+      id="work"
+      aria-labelledby="work-h"
+      className="light border-t border-[var(--line)] pb-[clamp(96px,12vw,170px)] pt-[clamp(80px,10vw,140px)]"
+    >
       <div className="wrap">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <h2 id="work-h" className="section-title">
             Selected work
+            <br />
+            <span className="text-accent-deep">&amp; projects</span>
           </h2>
           <p className="max-w-sm text-base text-[var(--soft)] sm:pb-3 sm:text-right">
-            A few things I&apos;ve built so far — data pipelines, fintech and transport.
+            What I&apos;m building, where I work and who I&apos;ve built for. Tap a card to read more.
           </p>
         </div>
 
-        <div className="mt-[clamp(36px,5vw,64px)] grid gap-5 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <article
-              key={p.name}
-              className="group relative flex flex-col overflow-hidden rounded-[28px] bg-night text-cream"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={p.image}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover grayscale transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-accent mix-blend-multiply opacity-45 transition-opacity duration-500 group-hover:opacity-25" />
-                <div className="absolute inset-0 bg-gradient-to-t from-night via-night/10 to-transparent" />
-                <span className="display absolute left-6 top-5 text-lg text-cream/80">
-                  {String(i + 1).padStart(2, "0")}
+        <ul className="mt-[clamp(36px,5vw,64px)] grid gap-5 sm:grid-cols-2">
+          {work.map((item, i) => (
+            <li key={item.slug}>
+              <Link
+                href={`/work/${item.slug}`}
+                className="group relative block aspect-[4/3] overflow-hidden rounded-[28px] bg-night text-cream outline-none transition-transform duration-200 [transition-timing-function:var(--ease-out)] focus-visible:ring-4 focus-visible:ring-accent/50 active:scale-[0.98]"
+              >
+                <WorkCover item={item} />
+                <div className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
+
+                <span className="display absolute left-6 top-5 text-lg text-cream/80">{String(i + 1).padStart(2, "0")}</span>
+                <span className="absolute right-5 top-5 rounded-full border border-cream/20 bg-night/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cream/80 backdrop-blur-md">
+                  {item.category}
                 </span>
-              </div>
 
-              <div className="relative -mt-14 flex flex-1 flex-col p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{p.tagline}</p>
-                <h3 className="display mt-2 text-[clamp(34px,3.6vw,52px)]">{p.name}</h3>
-                <p className="mt-4 text-[15px] leading-relaxed text-cream/70">{p.description}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {p.stack.map((s) => (
-                    <span key={s} className="rounded-full border border-cream/15 px-3 py-1 text-xs text-cream/75">
-                      {s}
-                    </span>
-                  ))}
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 sm:p-8">
+                  <div>
+                    <h3 className="display text-[clamp(32px,3.6vw,52px)]">{item.name}</h3>
+                    <p className="mt-1 text-sm font-semibold uppercase tracking-[0.16em] text-accent">{item.kind}</p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-cream text-night transition-[background-color,transform] duration-300 [transition-timing-function:var(--ease-out)] group-hover:-rotate-45 group-hover:bg-accent"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
                 </div>
-                <a
-                  href={p.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn mt-7 self-start border border-cream/20 text-cream hover:bg-cream hover:text-night"
-                >
-                  View on GitHub
-                  <Arrow />
-                </a>
-              </div>
-            </article>
+              </Link>
+            </li>
           ))}
-
-          {/* placeholder for what's next */}
-          <article className="flex min-h-[320px] flex-col justify-between rounded-[28px] border-2 border-dashed border-[var(--line)] p-6 sm:p-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-deep">In the lab</p>
-              <h3 className="display mt-2 text-[clamp(34px,3.6vw,52px)]">Next project</h3>
-              <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[var(--soft)]">
-                Something new is being built at Flexure. Follow along on GitHub to see it before it ships.
-              </p>
-            </div>
-            <a href={github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-8 self-start">
-              Follow on GitHub
-              <Arrow />
-            </a>
-          </article>
-        </div>
+        </ul>
       </div>
     </section>
   );

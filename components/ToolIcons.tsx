@@ -28,12 +28,10 @@ export const toolIcons: Record<Tool, SimpleIcon> = {
   "Tailwind CSS": siTailwindcss,
   PostgreSQL: siPostgresql,
   SQLite: siSqlite,
-  Pandas: siPandas,
   "Three.js": siThreedotjs,
   Git: siGit,
   GitHub: siGithub,
   Vercel: siVercel,
-  Figma: siFigma,
 };
 
 /** Brand colour, unless it's too dark to read on the night background — then cream. */

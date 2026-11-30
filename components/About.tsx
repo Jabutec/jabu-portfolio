@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { about, profile, socials } from "@/lib/site";
+import { about, socials } from "@/lib/site";
 import SocialIcon, { Arrow } from "@/components/SocialIcon";
+import Portrait from "@/components/Portrait";
 
 /** Bio paragraphs whose words start faint and ink in as the block scrolls through view. */
 function InkFill({ children }: { children: string[] }) {
@@ -67,11 +69,14 @@ export default function About() {
         </h2>
 
         <div className="mt-[clamp(28px,4vw,56px)] grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <p className="display text-[clamp(30px,3.4vw,52px)] leading-[1.02] text-balance">
-            {about.hook[0]}
-            <br />
-            <span className="text-accent-deep">{about.hook[1]}</span>
-          </p>
+          <div className="flex flex-col gap-8">
+            <Portrait className="aspect-[4/5] w-full max-w-[420px]" />
+            <p className="display text-[clamp(30px,3.4vw,52px)] leading-[1.02] text-balance">
+              {about.hook[0]}
+              <br />
+              <span className="text-accent-deep">{about.hook[1]}</span>
+            </p>
+          </div>
 
           <div>
             <InkFill>{[about.intro, ...about.paragraphs]}</InkFill>
@@ -102,10 +107,10 @@ export default function About() {
             </dl>
 
             <div className="mt-9 flex flex-wrap items-center gap-2.5">
-              <a href={profile.cv} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
-                Download my CV
+              <Link href="/about" className="btn btn-ink">
+                More about me
                 <Arrow />
-              </a>
+              </Link>
               {socials.map((s) => (
                 <a
                   key={s.key}

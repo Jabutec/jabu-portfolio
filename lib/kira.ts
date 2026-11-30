@@ -1,7 +1,7 @@
 // lib/kira.ts — Kira's answers. A small, local intent matcher built from
 // the portfolio content: no API key, no network. Add intents to teach her more.
 
-import { profile, projects, tools } from "@/lib/site";
+import { getWork, nowBuilding, profile, tools, work } from "@/lib/site";
 
 export type KiraReply = { text: string; link?: { label: string; href: string } };
 
@@ -21,31 +21,42 @@ const intents: Intent[] = [
     }),
   },
   {
-    keys: /\b(kasi|pitchside|psl|match data|sports analytics)\b/,
-    reply: () => projectReply("Kasi Pitchside"),
-  },
-  {
     keys: /\b(zaka|zakascore|credit|merchant|finance|financial)\b/,
-    reply: () => projectReply("ZakaScore"),
+    reply: () => workReply("zakascore"),
   },
   {
-    keys: /\b(homeland|rides?|transit|hitchhike|ride.?shar\w*|travel)\b/,
-    reply: () => projectReply("Homeland Rides"),
+    keys: /\b(jetleads?|australia|sydney|seo|where does he work|employ\w*)\b/,
+    reply: () => workReply("jetleads-agency"),
+  },
+  {
+    keys: /\b(studio ?fits?|apparel|sportswear|clothing)\b/,
+    reply: () => workReply("studiofits"),
+  },
+  {
+    keys: /\b(moment|marketing agency)\b/,
+    reply: () => workReply("moment-marketing-agency"),
+  },
+  {
+    keys: /\b(piece ?jobs?|working on|side project)\b/,
+    reply: () => ({
+      text: `Right now he's building a ${nowBuilding.name.toLowerCase()}: ${nowBuilding.summary}`,
+      link: { label: "Read about it", href: "/about#now" },
+    }),
   },
   {
     keys: /\b(projects?|work|portfolio|built|build|case stud\w*|apps?)\b/,
     reply: () => ({
-      text: `He's shipped ${projects.length} featured projects: ${projects
-        .map((p) => p.name)
-        .join(", ")}. Ask me about any of them, or scroll to Selected Work.`,
-      link: { label: "See selected work", href: "#work" },
+      text: `Here's his selected work: ${work
+        .map((w) => `${w.name} (${w.kind.toLowerCase()})`)
+        .join(", ")}. Ask me about any of them!`,
+      link: { label: "See selected work", href: "/#work" },
     }),
   },
   {
     keys: /\b(skills?|stack|tools?|tech|languages? (do|does)|program\w*|code|python|typescript|javascript|react|next|sql|postgres)\b/,
     reply: () => ({
-      text: `His toolkit includes ${tools.slice(0, 8).join(", ")} and more — the full list scrolls past in the marquee below.`,
-      link: { label: "View tools", href: "#tools" },
+      text: `His toolkit includes ${tools.slice(0, 8).join(", ")} and more — the logos scroll past in the marquee below.`,
+      link: { label: "View tools", href: "/#tools" },
     }),
   },
   {
@@ -55,29 +66,24 @@ const intents: Intent[] = [
     }),
   },
   {
-    keys: /\b(flexure|studio|saas|startup|company)\b/,
-    reply: () => ({
-      text: "Flexure is his independent micro-SaaS studio — sharp, single-utility tools, from offline inventory systems to automated data engines.",
-    }),
-  },
-  {
     keys: /\b(freelanc\w*|clients?|website for|small business)\b/,
     reply: () => ({
-      text: "Yes! He freelances — designing and building websites for small businesses and setting up their Google Business Profile, WhatsApp Business and socials.",
-      link: { label: "Get in touch", href: "#contact" },
+      text: "Yes! He freelances as a web developer — he built a site for Studiofits, a new sports apparel brand, and is currently working with Moment Marketing Agency.",
+      link: { label: "Get in touch", href: "/#contact" },
     }),
   },
   {
-    keys: /\b(hackathon|geekulcha|experience|career)\b/,
+    keys: /\b(hackathon|geekulcha|experience|career|job)\b/,
     reply: () => ({
-      text: "Highlights: freelance web development (ongoing), the 2025 Geekulcha hackathon where he built the backend and an AI assistant, and frontend work on a student learning platform.",
+      text: "He works remotely as a software developer for Jetleads Agency in Sydney, freelances as a web developer (Studiofits, Moment Marketing Agency), and built the backend and an AI assistant at the 2025 Geekulcha hackathon.",
+      link: { label: "Read his experience", href: "/about#experience" },
     }),
   },
   {
-    keys: /\b(hire|hiring|available|availability|job|role|intern\w*|open to)\b/,
+    keys: /\b(hire|hiring|available|availability|role|intern\w*|open to)\b/,
     reply: () => ({
       text: "He's open to opportunities and freelance work. The quickest route is the contact form at the bottom — or grab his CV.",
-      link: { label: "Contact Jabulani", href: "#contact" },
+      link: { label: "Contact Jabulani", href: "/#contact" },
     }),
   },
   {
@@ -91,7 +97,14 @@ const intents: Intent[] = [
     keys: /\b(contact|email|reach|message|talk|linkedin|github|twitter|socials?)\b/,
     reply: () => ({
       text: `You can email him at ${profile.email}, or find him on GitHub and LinkedIn. There's a contact form at the bottom too.`,
-      link: { label: "Jump to contact", href: "#contact" },
+      link: { label: "Jump to contact", href: "/#contact" },
+    }),
+  },
+  {
+    keys: /\b(about him|about jabu\w*|who is he|tell me about)\b/,
+    reply: () => ({
+      text: "He's a Software & Data Developer studying at North-West University, working remotely for Jetleads Agency and freelancing on the side.",
+      link: { label: "More about him", href: "/about" },
     }),
   },
   {
@@ -108,7 +121,7 @@ const intents: Intent[] = [
     keys: /\b(sudoku|game|play|bored|puzzle)\b/,
     reply: () => ({
       text: "There's a Sudoku board further down the page. Fair warning: Hard mode bites. 🧩",
-      link: { label: "Play Sudoku", href: "#play" },
+      link: { label: "Play Sudoku", href: "/#play" },
     }),
   },
   {
@@ -121,11 +134,11 @@ const intents: Intent[] = [
   },
 ];
 
-function projectReply(name: string): KiraReply {
-  const p = projects.find((x) => x.name === name)!;
+function workReply(slug: string): KiraReply {
+  const w = getWork(slug)!;
   return {
-    text: `${p.name} — ${p.tagline.toLowerCase()}. ${p.description}`,
-    link: { label: "View on GitHub", href: p.github },
+    text: `${w.name} — ${w.kind.toLowerCase()}. ${w.summary}`,
+    link: { label: `More on ${w.name}`, href: `/work/${w.slug}` },
   };
 }
 
@@ -140,4 +153,4 @@ export function askKira(question: string): KiraReply {
   };
 }
 
-export const suggestions = ["What has he built?", "What's his stack?", "Is he available?", "Contact"];
+export const suggestions = ["What has he built?", "Where does he work?", "What's he working on?", "Contact"];

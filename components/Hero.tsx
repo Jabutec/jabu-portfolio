@@ -84,22 +84,12 @@ export default function Hero() {
         style={{ background: "radial-gradient(circle, rgba(224,102,47,.35), transparent 65%)" }}
       />
 
-      <p className="rise relative z-10 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--soft)] sm:text-sm">
-        {profile.role}
-      </p>
+      <h1 className="sr-only">
+        {profile.name} — {profile.role}
+      </h1>
 
-      {/* Name sits behind Kira */}
       <div className="relative z-0 mt-2 flex w-full flex-1 flex-col items-center justify-center">
-        <h1
-          className="display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-[58%] select-none text-center text-[clamp(64px,19vw,260px)] text-cream"
-        >
-          <span className="block">Jabulani</span>
-          <span className="block text-transparent [-webkit-text-stroke:1.5px_var(--cream)] opacity-80">
-            Mokoena
-          </span>
-        </h1>
-
-        <div className="relative z-10 h-[44svh] min-h-[280px] w-full max-w-[560px] sm:h-[52svh]">
+        <div className="relative z-10 h-[46svh] min-h-[280px] w-full max-w-[600px] sm:h-[56svh]">
           <KiraScene talking={!done} waveKey={waveKey} active={visible} />
         </div>
       </div>

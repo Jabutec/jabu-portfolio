@@ -1,96 +1,86 @@
-// components/Nav.tsx
 "use client";
 
 import { useState } from "react";
+import { profile } from "@/lib/site";
+
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#work", label: "Work" },
+  { href: "#play", label: "Play" },
+  { href: "#contact", label: "Contact" },
+];
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
 
-  const links = [
-    { href: "#work", label: "Work" },
-    { href: "#philosophy", label: "Philosophy" },
-    { href: "#contact", label: "Contact" },
-  ];
-
   return (
-    <>
-      {/* Desktop pill nav — smoked glass */}
-      <nav className="fixed left-1/2 top-6 z-50 hidden -translate-x-1/2 rounded-full border border-white/20 bg-black/30 px-2 py-2 shadow-lg shadow-black/10 backdrop-blur-2xl sm:block">
-        <div className="flex items-center gap-1">
+    <header
+      className="fixed left-1/2 z-50 w-[min(760px,calc(100%-32px))] -translate-x-1/2"
+      style={{ top: "calc(12px + env(safe-area-inset-top, 0px))" }}
+    >
+      <nav className="flex items-center justify-between rounded-full border border-cream/15 bg-night/60 py-1.5 pl-5 pr-1.5 text-cream shadow-lg shadow-black/20 backdrop-blur-2xl">
+        <a href="#top" className="display text-xl tracking-wide">
+          {profile.first}
+          <span className="text-accent">.</span>
+        </a>
+
+        <div className="hidden items-center gap-1 sm:flex">
+          {links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="rounded-full px-4 py-2 text-sm text-cream/70 transition-colors hover:bg-cream/10 hover:text-cream"
+            >
+              {l.label}
+            </a>
+          ))}
           <a
-            href="#home"
-            className="rounded-full px-5 py-2 text-sm font-medium tracking-tight text-white transition-colors hover:bg-white/10"
+            href={profile.cv}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 rounded-full bg-cream px-5 py-2 text-sm font-semibold text-night transition-colors hover:bg-accent"
           >
-            Jabulani
-          </a>
-          <a
-            href="#work"
-            className="rounded-full px-4 py-2 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            Work
-          </a>
-          <a
-            href="#philosophy"
-            className="rounded-full px-4 py-2 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            About Me
-          </a>
-          <a
-            href="#contact"
-            className="rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-[#0a0a0a] transition-all hover:-translate-y-px hover:bg-white"
-          >
-            Contact
+            View CV
           </a>
         </div>
-      </nav>
-
-      {/* Mobile bar — same smoked glass */}
-      <nav className="fixed inset-x-4 top-4 z-50 flex items-center justify-between rounded-full border border-white/20 bg-black/30 px-5 py-3 shadow-lg shadow-black/10 backdrop-blur-2xl sm:hidden">
-        <a href="#home" className="text-sm font-medium tracking-tight text-white">
-          Jabulani
-        </a>
 
         <button
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
           aria-expanded={open}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/10"
+          className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-cream/10 sm:hidden"
         >
-          <div className="flex flex-col gap-[5px]">
-            <span
-              className={`h-[1.5px] w-4 bg-white transition-transform ${
-                open ? "translate-y-[6.5px] rotate-45" : ""
-              }`}
-            />
-            <span
-              className={`h-[1.5px] w-4 bg-white transition-opacity ${
-                open ? "opacity-0" : ""
-              }`}
-            />
-            <span
-              className={`h-[1.5px] w-4 bg-white transition-transform ${
-                open ? "-translate-y-[6.5px] -rotate-45" : ""
-              }`}
-            />
-          </div>
+          <span className="flex flex-col gap-[5px]">
+            <span className={`h-[1.5px] w-4 bg-cream transition-transform ${open ? "translate-y-[6.5px] rotate-45" : ""}`} />
+            <span className={`h-[1.5px] w-4 bg-cream transition-opacity ${open ? "opacity-0" : ""}`} />
+            <span className={`h-[1.5px] w-4 bg-cream transition-transform ${open ? "-translate-y-[6.5px] -rotate-45" : ""}`} />
+          </span>
         </button>
       </nav>
 
-      {/* Mobile dropdown — smoked glass panel */}
       {open && (
-        <div className="fixed inset-x-4 top-20 z-40 flex flex-col gap-1 rounded-3xl border border-white/20 bg-black/40 p-3 shadow-xl backdrop-blur-2xl sm:hidden">
-          {links.map((link) => (
+        <div className="mt-2 flex flex-col gap-1 rounded-3xl border border-cream/15 bg-night/85 p-2 shadow-xl backdrop-blur-2xl sm:hidden">
+          {links.map((l) => (
             <a
-              key={link.href}
-              href={link.href}
+              key={l.href}
+              href={l.href}
               onClick={() => setOpen(false)}
-              className="rounded-2xl px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              className="rounded-2xl px-4 py-3 text-sm font-medium text-cream transition-colors hover:bg-cream/10"
             >
-              {link.label}
+              {l.label}
             </a>
           ))}
+          <a
+            href={profile.cv}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="rounded-2xl bg-cream px-4 py-3 text-sm font-semibold text-night"
+          >
+            View CV
+          </a>
         </div>
       )}
-    </>
+    </header>
   );
 }

@@ -1,8 +1,26 @@
 @import "tailwindcss";
 
+/*
+  Palette: deep ink night + warm cream, with Jabulani's burnt-orange accent.
+  Sections flip between .dark (ink bg) and .light (cream bg); each sets
+  --ink / --soft / --line so components can stay theme-agnostic.
+*/
+:root {
+  --night: #14110f;
+  --cream: #f6efe6;
+  --accent: #e0662f;
+  --accent-deep: #c1592d;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gut: clamp(16px, 6vw, 96px);
+}
+
 @theme {
-  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), "Impact", "Arial Narrow", sans-serif;
+  --color-night: #14110f;
+  --color-cream: #f6efe6;
+  --color-accent: #e0662f;
+  --color-accent-deep: #c1592d;
 }
 
 @layer base {
@@ -16,11 +34,12 @@
 
   body {
     margin: 0;
-    background: #ffffff;
-    color: #0a0a0a;
+    background: var(--night);
+    color: var(--cream);
     font-family: var(--font-sans);
     overflow-x: hidden;
     overscroll-behavior-x: none;
+    -webkit-font-smoothing: antialiased;
   }
 
   *,
@@ -33,5 +52,176 @@
   video {
     display: block;
     max-width: 100%;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--night);
+  }
+}
+
+@layer components {
+  .dark {
+    background: var(--night);
+    color: var(--cream);
+    --ink: var(--cream);
+    --inv: var(--night);
+    --soft: color-mix(in srgb, var(--cream) 70%, var(--night));
+    --line: color-mix(in srgb, var(--cream) 16%, transparent);
+  }
+
+  .light {
+    background: var(--cream);
+    color: var(--night);
+    --ink: var(--night);
+    --inv: var(--cream);
+    --soft: color-mix(in srgb, var(--night) 68%, var(--cream));
+    --line: color-mix(in srgb, var(--night) 16%, transparent);
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: var(--gut);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: 0.005em;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(48px, 7.4vw, 112px);
+    line-height: 0.95;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition:
+      scale 0.16s var(--ease-out),
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .btn:active {
+    scale: 0.97;
+  }
+  .btn svg {
+    width: 16px;
+    transition: transform 0.25s var(--ease-out);
+  }
+  .btn:hover svg {
+    transform: translate(3px, -3px);
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--inv);
+  }
+  .btn-ink:hover {
+    background: var(--accent);
+    color: var(--night);
+  }
+  .btn-ghost {
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    background: var(--ink);
+    color: var(--inv);
+  }
+
+  .social {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.16s var(--ease-out);
+  }
+  .social:hover {
+    background: var(--ink);
+    color: var(--inv);
+  }
+  .social:active {
+    transform: scale(0.95);
+  }
+  .social svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* ---------- infinite marquee ---------- */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-speed, 38s) linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* ---------- small motion helpers ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.9s var(--ease-out) both;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .rise,
+  .caret {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

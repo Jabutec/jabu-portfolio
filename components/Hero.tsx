@@ -1,82 +1,179 @@
-// components/Hero.tsx
+"use client";
+
+import dynamic from "next/dynamic";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { askKira, suggestions, type KiraReply } from "@/lib/kira";
+import { profile } from "@/lib/site";
+
+const KiraScene = dynamic(() => import("@/components/kira/KiraScene"), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-full w-full place-items-center">
+      <div className="h-24 w-24 animate-pulse rounded-full bg-accent/20" />
+    </div>
+  ),
+});
+
+const GREETING: KiraReply = {
+  text: `Hi, I'm Kira! 👋 Welcome to ${profile.first}'s corner of the internet. Ask me anything about his work.`,
+};
+
+function useTypewriter(text: string, speed = 18) {
+  // progress is keyed to the text, so a new reply restarts at 0 without a reset effect
+  const [progress, setProgress] = useState({ text: "", n: 0 });
+  const chars = Array.from(text); // keeps emoji intact
+  const n = progress.text === text ? progress.n : 0;
+
+  useEffect(() => {
+    const total = Array.from(text).length;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let i = 0;
+    const id = window.setInterval(() => {
+      i = reduce ? total : i + 1;
+      setProgress({ text, n: i });
+      if (i >= total) window.clearInterval(id);
+    }, speed);
+    return () => window.clearInterval(id);
+  }, [text, speed]);
+
+  return { out: chars.slice(0, n).join(""), done: n >= chars.length };
+}
+
 export default function Hero() {
+  const [reply, setReply] = useState<KiraReply>(GREETING);
+  const [asked, setAsked] = useState<string | null>(null);
+  const [question, setQuestion] = useState("");
+  const [waveKey, setWaveKey] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const { out, done } = useTypewriter(reply.text);
+
+  // stop the WebGL render loop while the hero is off-screen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  function ask(q: string) {
+    const trimmed = q.trim();
+    if (!trimmed) return;
+    setAsked(trimmed);
+    setReply(askKira(trimmed));
+    setQuestion("");
+    if (/\b(hi|hello|hey|bye|thanks?)\b/i.test(trimmed)) setWaveKey((k) => k + 1);
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    ask(question);
+  }
+
   return (
     <section
-      id="home"
-      className="relative flex min-h-[100svh] w-full items-center overflow-hidden px-6 pb-24 pt-32 sm:px-8 lg:px-12"
+      ref={sectionRef}
+      id="top"
+      className="dark relative flex min-h-[100svh] flex-col items-center overflow-hidden pb-14 pt-24 sm:pt-28"
     >
-      {/* Background image */}
-      <div className="absolute inset-0 z-0 h-full w-full">
-        <img
-          src="/hero.jpg"
-          alt=""
-          className="h-full w-full object-cover object-[22%_center] sm:object-center"
-          style={{ imageRendering: '-webkit-optimize-contrast' }}
-          loading="eager"
-          decoding="async"
-        />
-      </div>
-
-      {/* Overlay */}
-      <div className="absolute inset-0 z-10 bg-black/60" />
+      {/* warm glow */}
       <div
-        className="absolute inset-0 z-10 hidden sm:block"
-        style={{
-          background: 'linear-gradient(to right, rgba(0,0,0,0.35) 0%, transparent 60%)',
-        }}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-[38%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(224,102,47,.35), transparent 65%)" }}
       />
 
-      {/* Content */}
-      <div className="relative z-20 mx-auto w-full max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-white/70">
-            Software · Data · Cloud
-          </p>
+      <p className="rise relative z-10 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--soft)] sm:text-sm">
+        {profile.role}
+      </p>
 
-          <h1 className="text-white" style={{ textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}>
-            <span className="block text-3xl font-light uppercase tracking-wide sm:text-4xl lg:text-5xl">
-              Jabulani
-            </span>
-            <span className="block text-5xl font-extrabold uppercase tracking-tight sm:text-6xl lg:text-7xl">
-              Mokoena
-            </span>
-          </h1>
+      {/* Name sits behind Kira */}
+      <div className="relative z-0 mt-2 flex w-full flex-1 flex-col items-center justify-center">
+        <h1
+          className="display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-[58%] select-none text-center text-[clamp(64px,19vw,260px)] text-cream"
+        >
+          <span className="block">Jabulani</span>
+          <span className="block text-transparent [-webkit-text-stroke:1.5px_var(--cream)] opacity-80">
+            Mokoena
+          </span>
+        </h1>
 
-          <p
-            className="mt-4 text-sm font-medium uppercase tracking-[0.25em] text-white/75 sm:text-base"
-            style={{ textShadow: '0 1px 12px rgba(0,0,0,0.5)' }}
+        <div className="relative z-10 h-[44svh] min-h-[280px] w-full max-w-[560px] sm:h-[52svh]">
+          <KiraScene talking={!done} waveKey={waveKey} active={visible} />
+        </div>
+      </div>
+
+      {/* Chat */}
+      <div className="wrap relative z-20 mt-2 flex flex-col items-center">
+        <div className="w-full max-w-xl">
+          {asked && (
+            <p className="mb-2 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-cream/10 px-4 py-2 text-sm text-cream/80">
+              {asked}
+            </p>
+          )}
+          <div
+            className="relative rounded-3xl rounded-tl-md border border-[var(--line)] bg-night/70 px-5 py-4 shadow-2xl shadow-black/40 backdrop-blur-xl"
+            aria-live="polite"
           >
-            Software & Data Developer
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href="#work"
-              className="rounded-full border border-white/40 px-8 py-3 text-sm font-medium text-white transition-all hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/10"
-            >
-              View my work
-            </a>
-            <a
-              href="#contact"
-              className="rounded-full border border-white/40 px-8 py-3 text-sm font-medium text-white transition-all hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/10"
-            >
-              Get in touch
-            </a>
+            <p className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" /> Kira
+            </p>
+            <p className="min-h-[3em] text-[15px] leading-relaxed text-cream sm:text-base">
+              <span className="sr-only">{reply.text}</span>
+              <span aria-hidden="true">
+                {out}
+                {!done && <span className="caret ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] bg-accent" />}
+              </span>
+            </p>
+            {reply.link && done && (
+              <a
+                href={reply.link.href}
+                target={reply.link.href.startsWith("http") || reply.link.href.endsWith(".pdf") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                {reply.link.label} →
+              </a>
+            )}
           </div>
 
-          <div className="mt-10 flex items-center gap-6">
-            <a href="https://github.com/Jabutec" target="_blank" rel="noreferrer" className="text-white/50 transition-colors hover:text-white" aria-label="GitHub">
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
-            </a>
-            <a href="https://www.linkedin.com/in/jabulani-mokoena/" target="_blank" rel="noreferrer" className="text-white/50 transition-colors hover:text-white" aria-label="LinkedIn">
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
-            </a>
-            <a href="https://x.com/Bizar___" target="_blank" rel="noreferrer" className="text-white/50 transition-colors hover:text-white" aria-label="Twitter / X">
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
-            </a>
-            <a href="mailto:mokoenajabulani730@gmail.com" className="text-white/50 transition-colors hover:text-white" aria-label="Email">
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
-            </a>
+          <form onSubmit={onSubmit} className="mt-3 flex items-center gap-2 rounded-full border border-[var(--line)] bg-cream/5 p-1.5 pl-5 backdrop-blur-xl focus-within:border-accent/70">
+            <label htmlFor="kira-q" className="sr-only">
+              Ask Kira a question
+            </label>
+            <input
+              id="kira-q"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="Ask Kira anything…"
+              autoComplete="off"
+              maxLength={200}
+              className="min-w-0 flex-1 bg-transparent text-base text-cream outline-none placeholder:text-cream/40"
+            />
+            <button
+              type="submit"
+              aria-label="Send question"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-night transition-transform hover:scale-105 active:scale-95 disabled:opacity-40"
+              disabled={!question.trim()}
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </form>
+
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => ask(s)}
+                className="rounded-full border border-[var(--line)] px-3.5 py-1.5 text-xs font-medium text-cream/70 transition-colors hover:border-accent hover:text-cream"
+              >
+                {s}
+              </button>
+            ))}
           </div>
         </div>
       </div>

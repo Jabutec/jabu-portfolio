@@ -16,7 +16,7 @@ export type SocialKey = "github" | "linkedin" | "x" | "email";
 export const socials: { key: SocialKey; label: string; href: string }[] = [
   { key: "github", label: "GitHub", href: "https://github.com/Jabutec" },
   { key: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/jabulani-mokoena/" },
-  { key: "x", label: "X (Twitter)", href: "https://x.com/Bizar___" },
+  { key: "x", label: "X (Twitter)", href: "https://x.com/jabu__18" },
   { key: "email", label: "Email", href: `mailto:${profile.email}` },
 ];
 
@@ -29,10 +29,10 @@ export const about = {
   ],
   quip: ["Big data?", "Small, sharp tools."],
   facts: [
-    { label: "Working", value: "Jetleads Agency · Remote (Sydney)" },
-    { label: "Studying", value: "BSc IT · North-West University" },
+    { label: "Contract", value: "Jetleads Agency · Remote (Sydney)" },
+    { label: "Education", value: "BSc IT · North-West University" },
     { label: "Freelance", value: "Studiofits · Moment Marketing" },
-    { label: "Speaks", value: "English · Sesotho · isiZulu" },
+    { label: "Speaks", value: "English · Sesotho · IsiZulu" },
   ],
 };
 
@@ -110,6 +110,7 @@ export const work: WorkItem[] = [
         "AI-assisted content generation workflows.",
         "Website context, keywords and brand voice.",
         "Content review and publishing workflows.",
+        "Building AI content tool",
       ],
     },
   },
@@ -178,12 +179,10 @@ export const tools = [
   "Tailwind CSS",
   "PostgreSQL",
   "SQLite",
-  "Pandas",
   "Three.js",
   "Git",
   "GitHub",
   "Vercel",
-  "Figma",
 ] as const;
 
 export type Tool = (typeof tools)[number];

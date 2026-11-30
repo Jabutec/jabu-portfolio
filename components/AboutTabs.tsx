@@ -120,13 +120,13 @@ function Intro() {
           <p key={p}>{p}</p>
         ))}
         <p>
-          I&apos;m studying towards a BSc in Information Technology at North-West University, and I&apos;ve learnt as
+          I graduated with a BSc in Information Technology at North-West University, and I&apos;ve learnt as
           much from building real things as from the classroom. I like problems where the data is messy and the people
-          using the result aren&apos;t technical — that gap is where good software earns its keep.
+          using the result aren&apos;t technical that gap is where good software earns its keep.
         </p>
         <p>
           My day job is remote software development for Jetleads Agency in Sydney. Around that I freelance as a web
-          developer for brands and agencies, and I keep a couple of my own products on the go — ZakaScore, and a piece
+          developer for brands and agencies, and I keep a couple of my own products on the go ZakaScore, and a piece
           jobs platform I&apos;m building right now.
         </p>
         <p>
